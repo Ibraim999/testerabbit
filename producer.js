@@ -14,22 +14,22 @@ let channel = null;
 
 async function setupRabbitMQ() {
     try {
-        console.log("[PRODUCER] Conectando ao RabbitMQ...");
+        console.log("Conectando ao RabbitMQ...");
         connection = await amqp.connect(RABBITMQ_URL);
         channel = await connection.createChannel();
         await channel.assertQueue(QUEUE_NAME, { durable: true });
-        console.log("[PRODUCER] Conexão RabbitMQ estabelecida e fila pronta.");
+        console.log("Conexão RabbitMQ estabelecida e fila pronta.");
         
 
         connection.on("error", (err) => {
-            console.error("[CRITICAL] Erro de conexão com RabbitMQ. Tentando reconectar...", err.message);
+            console.error("Erro de conexão com RabbitMQ. Tentando reconectar...", err.message);
             connection = null;
             channel = null;
             setTimeout(setupRabbitMQ, 5000); 
         });
 
     } catch (error) {
-        console.error(" [FATAL] Não foi possível conectar ao RabbitMQ:", error.message);
+        console.error("Não foi possível conectar ao RabbitMQ:", error.message);
         connection = null;
         channel = null;
         setTimeout(setupRabbitMQ, 5000); 
@@ -52,7 +52,7 @@ app.post('/send', async (req, res) => {
 
     if (!channel) {
     
-        console.error(" [!] Falha no envio: Canal RabbitMQ indisponível.");
+        console.error("Falha no envio: Canal RabbitMQ indisponível.");
         return res.status(503).send(`
             <script>
                 alert('Erro temporário no servidor. Tente novamente em instantes.');
@@ -86,11 +86,11 @@ app.post('/send', async (req, res) => {
         `);
 
     } catch (error) {
-        console.error(" [!] Erro ao enviar mensagem pelo canal:", error.message);
+        console.error("Erro ao enviar mensagem pelo canal:", error.message);
         res.status(500).send("Erro interno ao tentar enviar mensagem.");
     }
 });
 
 app.listen(PORT, () => {
-    console.log(`[PRODUCER] Servidor web rodando em http://localhost:${PORT}`);
+    console.log(`Servidor web rodando em http://localhost:${PORT}`);
 });
